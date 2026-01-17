@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>九九コンボ神速💡</title>
+    <style>
+        :root {
+            --primary: #4bcffa; --secondary: #34e7e4; --accent: #ef5777; --hint-bg: #fff9db;
+            --app-bg: #f0f2f5;
+        }
+        * { box-sizing: border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: sans-serif; text-align: center; background-color: var(--app-bg); margin: 0; padding: 0;
+            overflow: hidden; height: 100dvh; display: flex; flex-direction: column; transition: background 0.5s;
+        }
+
+        /* --- メニュー画面：縦幅を少し広げて調整 --- */
+        #menu-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #2d3436; color: white; display: flex; flex-direction: column;
+            justify-content: flex-start; align-items: center; z-index: 1000; padding: 12px; overflow-y: auto;
+        }
+        .header-area { width: 100%; padding: 12px 0; pointer-events: none; }
+        .main-title {
+            font-style: italic; font-weight: 900; font-size: 34px;
+            background: linear-gradient(135deg, #fff 0%, #ffd700 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.8));
+            display: inline-block; padding-right: 40px; letter-spacing: 1px;
+        }
+
+        .rule-desc {
+            background: rgba(255,255,255,0.1); padding: 12px; border-radius: 12px;
+            font-size: 13px; line-height: 1.5; margin-bottom: 12px; color: #dfe6e9; width: 95%; max-width: 320px;
+        }
+
+        /* コースカードの余白を少し拡大 */
+        .course-card { width: 95%; max-width: 340px; background: rgba(255,255,255,0.05); margin-bottom: 8px; padding: 6px; border-radius: 15px; }
+        .course-btn { 
+            width: 100%; padding: 12px; border-radius: 10px; font-size: 19px; font-weight: bold; border: none; cursor: pointer; color: white; 
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+        }
+        .course-btn:active { transform: translateY(2px); box-shadow: none; }
+        .btn-free { background: var(--primary); } .btn-100s { background: var(--accent); } .btn-sprint { background: #6c5ce7; } .btn-hint { background: #fab005; } .btn-hard { background: #e67e22; }
+        .reset-icon { cursor: pointer; color: #aaa; font-size: 10px; padding: 4px; display: inline-block; }
+
+        /* スタンプ帳の余白を少し拡大 */
+        .stamp-book { background: rgba(255,255,255,0.1); padding: 12px; border-radius: 15px; width: 95%; max-width: 320px; margin-top: 15px; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.1); }
+        .stamp-title { font-size: 12px; margin-bottom: 8px; color: #fab005; }
+        .stamp-row { display: flex; justify-content: center; gap: 8px; }
+        .stamp-slot { width: 42px; height: 42px; border-radius: 50%; border: 1.5px dashed #777; background: rgba(255,255,255,0.1); font-size: 22px; line-height: 38px; font-weight: bold; }
+        .stamped { background: #ff7675; border: 2px solid #fff; color: white; border-style: solid; box-shadow: 0 0 10px #ff7675; }
+
+        /* --- ゲーム画面：各エリアの高さを固定 --- */
+        #game-screen { flex: 1; display: none; flex-direction: column; }
+        #stats-bar { background: #2d3436; color: white; display: flex; justify-content: space-around; height: 35px; align-items: center; font-size: 11px; }
+        #game-display { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 15px; }
+        .badge-area { height: 30px; margin-bottom: 10px; }
+        .badge { display: inline-block; padding: 2px 12px; border-radius: 8px; font-weight: bold; font-size: 14px; color: white; }
+        .question-container { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; height: 90px; }
+        #question { font-size: 60px; font-weight: bold; color: #1e272e; text-shadow: 1.5px 1.5px 0 #fff, -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 0px 1.5px 0 #fff, 0px -1.5px 0 #fff, 1.5px 0px 0 #fff, -1.5px 0px 0 #fff, 3px 3px 8px rgba(0,0,0,0.2); }
+        .exit-btn { position: absolute; left: 12px; background: #fff; border: 2px solid #ddd; border-radius: 50%; width: 46px; height: 46px; color: #ff4757; display: flex; align-items: center; justify-content: center; }
+        .transform-btn { position: absolute; right: 12px; background: var(--hint-bg); border: 2px solid #fab005; border-radius: 50%; width: 46px; height: 46px; font-size: 26px; box-shadow: 0 3px 0 #fab005; }
+        
+        /* ヒント表示の調整：高さを広げ、枠との干渉を防止 */
+        .hint-area { height: 85px; margin: 5px 10px; }
+        #hint-display { 
+            background: var(--hint-bg); border: 2px solid #fab005; border-radius: 12px; 
+            padding: 10px 8px; font-weight: bold; color: #d35400; height: 100%; 
+            visibility: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+            overflow: hidden; 
+        }
+        .hint-label { font-size: 13px; width: 100%; margin-bottom: 2px; }
+        .hint-num { font-size: 22px; } 
+        .highlight { font-size: 26px; color: #2d3436; border-bottom: 3px solid #e67e22; padding: 0 3px; font-weight: 900; margin-bottom: 2px; }
+        .box-mark { font-size: 30px; color: #ef5777; font-weight: 900; background: white; border: 2px solid #ef5777; border-radius: 6px; padding: 0 5px; }
+
+        #answer-display { font-size: 44px; background: rgba(255,255,255,0.7); border-radius: 12px; height: 60px; line-height: 60px; margin: 5px 45px; font-weight: bold; border: 2px solid rgba(0,0,0,0.1); }
+        .keypad-container { background: #dfe6e9; height: 55%; padding: 4px; }
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 5px; height: 100%; }
+        .key { background: #fff; border-radius: 10px; font-size: 34px; font-weight: bold; display: flex; align-items: center; justify-content: center; border-bottom: 4px solid #b2bec3; }
+
+        #reward-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); color: white; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 5000; padding: 15px; }
+        #seal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; max-height: 50vh; overflow-y: auto; width: 100%; max-width: 360px; padding: 10px; }
+        .seal { width: 70px; height: 70px; border-radius: 50%; border: 3px solid white; cursor: pointer; }
+        .reset-all-btn { margin-top: 20px; background: transparent; border: 1px solid #555; color: #888; padding: 8px 15px; border-radius: 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<div id="menu-screen">
+    <div class="header-area"><div class="main-title">九九コンボ神速</div></div>
+    <div class="rule-desc">
+        九九2もん ＋ けいさん1もんで 1コンボ！<br>
+        5かい クリアで ごほうびシールが もらえるよ！<br>
+        さいこうきろくを めざして チャレンジしよう！
+    </div>
+    <div class="course-card"><button class="course-btn btn-free" onclick="startCourse('free')">フリータイム</button><div class="reset-icon" onclick="resetBest('free')">さいこう: <b id="best-free">0</b> ✕けす</div></div>
+    <div class="course-card"><button class="course-btn btn-100s" onclick="startCourse('100s')">100びょうコース</button><div class="reset-icon" onclick="resetBest('100s')">さいこう: <b id="best-100s">0</b> ✕けす</div></div>
+    <div class="course-card"><button class="course-btn btn-sprint" onclick="startCourse('sprint')">5コンボそう</button><div class="reset-icon" onclick="resetBest('sprint')">さいそく: <b id="best-sprint">--</b> ✕けす</div></div>
+    <div class="course-card"><button class="course-btn btn-hint" onclick="startCourse('hint')">ヒントコース</button><div class="reset-icon" onclick="resetBest('hint')">さいこう: <b id="best-hint">0</b> ✕けす</div></div>
+    <div class="course-card"><button class="course-btn btn-hard" onclick="startCourse('hard')">ハードモード</button><div class="reset-icon" onclick="resetBest('hard')">さいこう: <b id="best-hard">0</b> ✕けす</div></div>
+    <div class="stamp-book">
+        <div class="stamp-title">✨ チャレンジを くりかえして シールをゲット！ ✨</div>
+        <div class="stamp-row" id="menu-stamps"><div class="stamp-slot"></div><div class="stamp-slot"></div><div class="stamp-slot"></div><div class="stamp-slot"></div><div class="stamp-slot"></div></div>
+    </div>
+</div>
+
+<div id="reward-screen">
+    <h2 style="color:#ffd700; margin:0;">おめでとう！</h2><p style="margin:5px 0;">すきなシールをえらんでね！</p>
+    <div id="seal-grid"></div><button class="reset-all-btn" onclick="resetAllData()">シールを まっさらにする</button>
+</div>
+
+<div id="game-screen">
+    <div id="stats-bar">
+        <div>じかん:<span id="timer-val" class="stat-val">0</span></div>
+        <div>コンボ:<span id="score-val" class="stat-val">0</span></div>
+        <div>さいこう:<span id="best-val" class="stat-val">0</span></div>
+    </div>
+    <div id="game-display">
+        <div class="badge-area"><div id="badge" class="badge">STEP 1</div></div>
+        <div class="question-container">
+            <button class="exit-btn" onclick="backToMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></button>
+            <div id="question">? × ?</div><button class="transform-btn" onclick="toggleHint()">💡</button>
+        </div>
+        <div class="hint-area"><div id="hint-display"></div></div>
+        <div id="answer-display"></div><div id="message" style="height:20px; font-weight:bold; margin-top:5px;"></div>
+    </div>
+    <div class="keypad-container"><div class="keypad">
+        <div class="key" onclick="tap(1)">1</div><div class="key" onclick="tap(2)">2</div><div class="key" onclick="tap(3)">3</div>
+        <div class="key" onclick="tap(4)">4</div><div class="key" onclick="tap(5)">5</div><div class="key" onclick="tap(6)">6</div>
+        <div class="key" onclick="tap(7)">7</div><div class="key" onclick="tap(8)">8</div><div class="key" onclick="tap(9)">9</div>
+        <div class="key" style="background:#fff5f5;color:#c53030;" onclick="del()">←</div><div class="key" onclick="tap(0)">0</div><div class="key" style="background:#f0fff4;color:#276749;" onclick="ok()">OK</div>
+    </div></div>
+</div>
+
+<script>
+    const getEl = (id) => document.getElementById(id);
+    let phase = 1, a1 = 0, a2 = 0, fA = 0, input = "", isAdd = true, currentX = 0, currentY = 0, score = 0, seconds = 0, timerInterval = null, mode = 'free';
+    const sealData = [{c:"#f0f2f5"},{c:"#ff7979"},{c:"#7ed6df"},{c:"#f9ca24"},{c:"#badc58"},{c:"#686de0"},{c:"#eb4d4b"},{c:"#22a6b3"},{c:"#be2edd"},{c:"#4834d4"},{c:"#6ab04c",p:"dots"},{c:"#ffbe76",p:"stripes"},{c:"#ff9ff3",p:"shiny"},{c:"#54a0ff",p:"dots"},{c:"#5f27cd",p:"stripes"},{c:"#1dd1a1",p:"shiny"}];
+    const STORAGE_KEYS = { free: 'kuku_best_free', '100s': 'kuku_best_100s', hard: 'kuku_best_hard', sprint: 'kuku_best_sprint', hint: 'kuku_best_hint' };
+
+    function startCourse(m) {
+        mode = m; score = 0; input = ""; seconds = (m==='100s'?100:(m==='hard'?50:0));
+        getEl('menu-screen').style.display = 'none'; getEl('game-screen').style.display = 'flex';
+        getEl('score-val').textContent = score; getEl('timer-val').textContent = seconds;
+        getEl('best-val').textContent = localStorage.getItem(STORAGE_KEYS[mode]) || (mode==='sprint'?'--':'0');
+        if (timerInterval) clearInterval(timerInterval); startTimer(); start1();
+    }
+    function backToMenu() {
+        clearInterval(timerInterval); if (score >= 1) { let s = parseInt(localStorage.getItem('kuku_stamps') || 0) + 1; localStorage.setItem('kuku_stamps', s); if (s >= 5) { showReward(); return; } }
+        getEl('game-screen').style.display = 'none'; getEl('menu-screen').style.display = 'flex'; updateMenuBests(); updateStampUI();
+    }
+    function startTimer() { timerInterval = setInterval(() => { if (mode === '100s' || mode === 'hard') { seconds--; if(seconds <= 0) { clearInterval(timerInterval); alert("タイムアップ！"); saveRecord(); backToMenu(); } } else seconds++; getEl('timer-val').textContent = seconds; }, 1000); }
+    function saveRecord() { const b = localStorage.getItem(STORAGE_KEYS[mode]); if (mode === 'sprint') { if (!b || seconds < parseInt(b)) localStorage.setItem(STORAGE_KEYS[mode], seconds); } else { if (!b || score > parseInt(b)) localStorage.setItem(STORAGE_KEYS[mode], score); } }
+    function getPatternCSS(p, c) { if (p === "dots") return `radial-gradient(rgba(255,255,255,0.3) 20%, transparent 20%), radial-gradient(rgba(255,255,255,0.3) 20%, transparent 20%)`; if (p === "stripes") return `repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.2) 10px, rgba(255,255,255,.2) 20px)`; if (p === "shiny") return `linear-gradient(135deg, ${c} 0%, #fff 50%, ${c} 100%)`; return "none"; }
+    function showReward() {
+        const grid = getEl('seal-grid'); grid.innerHTML = ""; let cyc = parseInt(localStorage.getItem('kuku_reward_cycles') || 0); let count = 5 + (Math.floor(cyc / 2) * 5); if (count > sealData.length) count = sealData.length;
+        for(let i=0; i<count; i++) {
+            const d = sealData[i]; const s = document.createElement('div'); s.className = "seal"; s.style.backgroundColor = d.c;
+            if (d.p) { const p = getPatternCSS(d.p, d.c); s.style.backgroundImage = p; if (d.p === "dots") s.style.backgroundSize = "18px 18px"; }
+            s.onclick = () => { localStorage.setItem('kuku_bg', d.c); localStorage.setItem('kuku_bg_img', s.style.backgroundImage || "none"); document.body.style.backgroundColor = d.c; document.body.style.backgroundImage = s.style.backgroundImage || "none"; localStorage.setItem('kuku_stamps', 0); localStorage.setItem('kuku_reward_cycles', cyc + 1); getEl('reward-screen').style.display = 'none'; getEl('game-screen').style.display = 'none'; getEl('menu-screen').style.display = 'flex'; updateStampUI(); updateMenuBests(); };
+            grid.appendChild(s);
+        }
+        getEl('reward-screen').style.display = 'flex';
+    }
+    function ok() { if(phase === 1 && parseInt(input) === a1) msg("せいかい！", "#4bcffa", start2); else if(phase === 2 && parseInt(input) === a2) msg("せいかい！", "#34e7e4", start3); else if(phase === 3 && parseInt(input) === fA) { score++; getEl('score-val').textContent = score; if (mode === 'sprint' && score >= 5) { clearInterval(timerInterval); saveRecord(); msg("ゴール！", "#ef5777", backToMenu); return; } saveRecord(); msg("コンボ！✨", "#ef5777", start1); } else { getEl('message').textContent = "ちがうよ！"; getEl('message').style.color = "red"; setTimeout(()=>getEl('message').textContent="", 800); } }
+    
+    function toggleHint(f=false) {
+        const hE = getEl('hint-display'); if (!f && hE.style.visibility === "visible") { hE.style.visibility = "hidden"; return; }
+        let h = "";
+        if (phase < 3) {
+            hE.style.justifyContent = "flex-end";
+            h = `<div class="hint-label">${currentX}のだん：</div>`;
+            for (let i=1; i<=9; i++) { 
+                let val = currentX * i;
+                if(i===currentY) h += `<span class="box-mark">□</span>`; 
+                else if(i===currentY-1 || i===currentY+1) h += `<span class="highlight">${val}</span>`; 
+                else h += `<span class="hint-num">${val}</span>`; 
+                if(i<9) h += " , "; 
+            }
+        } else {
+            hE.style.justifyContent = "center";
+            if(isAdd) { let t1=Math.floor(a1/10)*10, o1=a1%10, t2=Math.floor(a2/10)*10, o2=a2%10; h = `<span class="highlight">${t1+t2}</span> ＋ <span class="highlight">${o1+o2}</span> は？`; }
+            else h = `<span class="highlight">${a2}</span> ＋ <span class="box-mark">□</span> ＝ <span class="highlight">${a1}</span>`;
+        }
+        hE.innerHTML = h; hE.style.visibility = "visible";
+    }
+
+    function tap(n) { if(input.length < 3) { input += n; getEl('answer-display').textContent = input; getEl('message').textContent = ""; } }
+    function del() { input = input.slice(0, -1); getEl('answer-display').textContent = input; }
+    function start1() { phase=1; input=""; getEl('answer-display').textContent=""; getEl('hint-display').style.visibility="hidden"; currentX = (mode === 'hard') ? Math.floor(Math.random()*5)+5 : Math.floor(Math.random()*9)+1; currentY = (mode === 'hard') ? Math.floor(Math.random()*5)+5 : Math.floor(Math.random()*9)+1; a1=currentX*currentY; isAdd=Math.random()>0.5; getEl('badge').textContent="STEP 1"; getEl('badge').style.background="var(--primary)"; getEl('question').innerHTML=`${currentX} × ${currentY}`; if(mode==='hint') toggleHint(true); }
+    function start2() { phase=2; input=""; getEl('answer-display').textContent=""; getEl('hint-display').style.visibility="hidden"; currentX = (mode === 'hard') ? Math.floor(Math.random()*5)+5 : Math.floor(Math.random()*9)+1; currentY = (mode === 'hard') ? Math.floor(Math.random()*5)+5 : Math.floor(Math.random()*9)+1; a2=currentX*currentY; getEl('badge').textContent="STEP 2"; getEl('badge').style.background="var(--secondary)"; getEl('question').innerHTML=`${currentX} × ${currentY}`; if(mode==='hint') toggleHint(true); }
+    function start3() { phase=3; input=""; getEl('answer-display').textContent=""; getEl('hint-display').style.visibility="hidden"; getEl('badge').textContent="STEP 3"; getEl('badge').style.background="var(--accent)"; if(isAdd) { fA=a1+a2; getEl('question').innerHTML=`${a1} + ${a2}`; } else { if(a1<a2) [a1,a2]=[a2,a1]; fA=a1-a2; getEl('question').innerHTML=`${a1} − ${a2}`; } if(mode==='hint') toggleHint(true); }
+    function msg(t, c, next) { const mE = getEl('message'); mE.textContent = t; mE.style.color = c; setTimeout(() => { mE.textContent = ""; if(next) next(); }, 700); }
+    function updateMenuBests() { Object.keys(STORAGE_KEYS).forEach(k => { const el = getEl('best-' + k); if(el) el.textContent = localStorage.getItem(STORAGE_KEYS[k]) || (k === 'sprint' ? '--' : '0'); }); }
+    function updateStampUI() { const slots = getEl('menu-stamps').children; let s = parseInt(localStorage.getItem('kuku_stamps') || 0); for(let i=0; i<5; i++) { if(i < s) { slots[i].classList.add('stamped'); slots[i].textContent = "★"; } else { slots[i].classList.remove('stamped'); slots[i].textContent = ""; } } }
+    function resetBest(k) { if(confirm("きろくを けしますか？")) { localStorage.removeItem(STORAGE_KEYS[k]); updateMenuBests(); } }
+    function resetAllData() { if(confirm("ぜんぶ けしますか？")) { localStorage.clear(); location.reload(); } }
+    window.onload = function() { document.body.style.backgroundColor = localStorage.getItem('kuku_bg') || "#f0f2f5"; document.body.style.backgroundImage = localStorage.getItem('kuku_bg_img') || "none"; updateMenuBests(); updateStampUI(); };
+</script>
+</body>
+</html>
